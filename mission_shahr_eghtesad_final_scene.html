@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مأموریت: شهر اقتصاد (نسخه سه‌بعدی)</title>
+<style>
+  *{box-sizing:border-box}
+  html,body,button,#scene-wrap{
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  input{ -webkit-user-select:text; user-select:text; }
+  body{
+    margin:0;
+    background:#05070b;
+    color:#f1f5f9;
+    font-family:Tahoma,Arial,sans-serif;
+  }
+  header,main{
+    max-width:960px;
+    margin:auto;
+    padding:14px;
+  }
+  header{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  h1{font-size:clamp(20px,4vw,28px);margin:0}
+  .stats{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    background:#111827;
+    color:#f8fafc;
+    border:1px solid #475569;
+    border-radius:30px;
+    padding:8px 12px;
+    font-weight:bold;
+    font-size:14px;
+  }
+  #scene-wrap{
+    position:relative;
+    width:100%;
+    height:400px;
+    border:6px solid #334155;
+    border-radius:18px;
+    overflow:hidden;
+    background:#05070b;
+    box-shadow:0 12px 34px #00000099;
+    transition:border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  #scene-wrap canvas{
+    display:block;
+    width:100%!important;
+    height:100%!important;
+  }
+  #scene-wrap.frame-wrong{
+    border-color:#dc2626;
+    box-shadow:0 0 0 4px #ef444455, 0 12px 30px #dc262644;
+    animation:shakeFrame 0.42s ease-in-out;
+  }
+  #scene-wrap.frame-correct{
+    border-color:#16a34a;
+    box-shadow:0 0 0 4px #22c55e55, 0 12px 30px #16a34a44;
+  }
+  .panel{
+    background:#111827;
+    color:#f8fafc;
+    border:2px solid #334155;
+    border-radius:16px;
+    padding:16px;
+    margin-top:12px;
+    line-height:1.9;
+    transition:border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+  }
+  #quiz.frame-wrong{
+    border-color:#dc2626;
+    background:#fef2f2;
+    box-shadow:0 0 0 3px #ef444444;
+    animation:shakeFrame 0.42s ease-in-out;
+  }
+  #quiz.frame-correct{
+    border-color:#16a34a;
+    background:#f0fdf4;
+    box-shadow:0 0 0 3px #22c55e44;
+  }
+  @keyframes shakeFrame{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-6px)}
+    40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)}
+    80%{transform:translateX(4px)}
+  }
+  button{
+    border:0;
+    border-radius:10px;
+    padding:11px 15px;
+    background:#263244;
+    color:#f8fafc;
+    font:inherit;
+    font-weight:bold;
+    cursor:pointer;
+    transition:transform 0.1s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  button:active:not(:disabled){transform:scale(0.97)}
+  button.primary{background:#16856f;color:#fff}
+  button:disabled{opacity:.65;cursor:not-allowed}
+  input{
+    width:100%;
+    max-width:420px;
+    padding:11px;
+    border:1px solid #c8dce9;
+    border-radius:10px;
+    font:inherit;
+    margin:6px 0 10px;
+    background:#111827;
+    color:#f8fafc;
+  }
+  .field{display:block;font-weight:bold;margin-top:8px}
+  .gender-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin:8px 0 12px;
+  }
+  .gender-btn{
+    background:#1e293b;
+    color:#f8fafc;
+    border:2px solid #475569;
+    padding:9px 16px;
+  }
+  .gender-btn.active{
+    background:#e0f4ef;
+    border-color:#16856f;
+    color:#0f5c4d;
+  }
+  .ctrl-arrow{
+    font-size:20px;
+    padding:10px 20px;
+    line-height:1.2;
+  }
+  .answers{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin-top:10px;
+  }
+  .answers button{
+    text-align:right;
+    background:#1e293b;
+    color:#f8fafc;
+    border:2px solid #475569;
+  }
+  .answers button.ans-wrong{
+    background:#fee2e2;
+    border-color:#dc2626;
+    color:#991b1b;
+    opacity:1;
+  }
+  .answers button.ans-correct{
+    background:#dcfce7;
+    border-color:#16a34a;
+    color:#166534;
+    opacity:1;
+  }
+  .small{font-size:12px;color:#aab8ca}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  #feedback{font-weight:bold;margin-top:10px;min-height:28px}
+  .hidden{display:none!important}
+  .hud-overlay{
+    position:absolute;
+    top:10px;
+    right:12px;
+    background:#ffffffcc;
+    backdrop-filter:blur(4px);
+    padding:6px 12px;
+    border-radius:12px;
+    font-weight:bold;
+    font-size:14px;
+    color:#17354b;
+    pointer-events:none;
+    z-index:2;
+  }
+  .mood-badge{
+    position:absolute;
+    top:10px;
+    left:12px;
+    background:#ffffffdd;
+    padding:6px 12px;
+    border-radius:12px;
+    font-weight:bold;
+    font-size:14px;
+    pointer-events:none;
+    z-index:2;
+  }
+  @media(max-width:580px){
+    .answers{grid-template-columns:1fr}
+    #scene-wrap{height:320px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🏙️ مأموریت: شهر اقتصاد (سه‌بعدی)</h1>
+    <div class="small">اقتصاد پایه دهم درس دو · سازنده: خانم مظفری شیخی</div>
+  </div>
+  <div class="stats">
+    <div class="chip">⏱ زمان: <span id="time">۰۵:۰۰</span></div>
+    <div class="chip">⭐ امتیاز: <span id="score">۰</span></div>
+    <div class="chip">مرحله: <span id="stage">۱/۵</span></div>
+  </div>
+</header>
+
+<main>
+  <div id="scene-wrap">
+    <div class="hud-overlay" id="hudMission">مأموریت: کسب‌وکار شخصی</div>
+    <div class="mood-badge hidden" id="moodBadge"></div>
+  </div>
+
+  <div class="panel" id="intro">
+    <b>مأموریت تو:</b> در پنج دقیقه شهر سه‌بعدی اقتصاد را زنده کن! در مسیر حرکت کن، سکه‌های دانایی را جمع کن و در پنج ایستگاه، در هر ایستگاه به دو پرسش اقتصاد پاسخ بده.
+    <label class="field" for="studentName">نام و نام خانوادگی دانش‌آموز *</label>
+    <input id="studentName" type="text" maxlength="60" autocomplete="name" placeholder="مثلاً: سارا احمدی" required>
+
+    <label class="field">انتخاب شخصیت (جنسیت آدمک):</label>
+    <div class="gender-row">
+      <button type="button" class="gender-btn active" id="pickBoy">👦 پسر</button>
+      <button type="button" class="gender-btn" id="pickGirl">👧 دختر</button>
+    </div>
+
+    <label class="field" for="teacherSoroushId">شناسه سروش معلم (اختیاری)</label>
+    <input id="teacherSoroushId" type="text" inputmode="text" maxlength="80" autocomplete="off" placeholder="شناسه کاربری معلم در سروش (اختیاری)">
+
+    <p class="small">پس از پایان بازی، گزینه اشتراک‌گذاری باز می‌شود. سروش را انتخاب کن، شناسه معلم را جست‌وجو کن و گزارش را برای او بفرست. ارسال نهایی با تأیید خودت انجام می‌شود.</p>
+    <p class="small">کنترل: کلیدهای ← و → یا A و D برای حرکت، Space یا ↑ برای پرش. روی موبایل از دکمه‌های فلش پایین استفاده کن.</p>
+    <button class="primary" id="start">شروع بازی ۵ دقیقه‌ای</button>
+  </div>
+
+  <div class="panel hidden" id="quiz">
+    <b id="qhead">ایستگاه آموزشی</b>
+    <p id="qtext"></p>
+    <div class="answers" id="answers"></div>
+    <div id="feedback"></div>
+    <button class="primary hidden" id="next">ادامه مسیر</button>
+  </div>
+
+  <div class="panel hidden" id="finish">
+    <h2>🎉 مأموریت تمام شد!</h2>
+    <p id="summary"></p>
+    <p class="small">برای ارزیابی یادگیری، پاسخ‌های درست و موضوع هر ایستگاه ثبت شده است. مدت بازی حداکثر پنج دقیقه است.</p>
+    <button class="primary" id="sendResult">ارسال نتیجه برای معلم</button>
+    <p id="sendStatus" class="small" aria-live="polite"></p>
+    <button onclick="location.reload()">بازی دوباره</button>
+  </div>
+
+  <div class="row" style="justify-content:center;margin-top:10px">
+    <button id="left" class="ctrl-arrow" aria-label="حرکت به چپ">◀</button>
+    <button id="jump" class="ctrl-arrow" aria-label="پرش">⬆</button>
+    <button id="right" class="ctrl-arrow" aria-label="حرکت به راست">▶</button>
+    <button type="button" id="toggleGender" class="gender-btn">🔄 تغییر جنسیت</button>
+  </div>
+  <p class="small">اقتصاد پایه دهم درس دو · سازنده: خانم مظفری شیخی</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+const $=x=>document.getElementById(x);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+
+const qs=[
+  {name:'کسب‌وکار شخصی',questions:[
+    {q:'کدام مورد از مزایای کسب‌وکار شخصی است؟',a:['راه‌اندازی آسان و هزینه نسبتاً اندک','مسئولیت محدود در برابر بدهی‌ها','تقسیم بار مسئولیت میان سهام‌داران','تأمین مالی گسترده از طریق فروش سهام'],ok:0,why:'راه‌اندازی آسان و هزینه‌های نسبتاً اندک از محاسن کسب‌وکار شخصی است.'},
+    {q:'کدام گزینه از محدودیت‌ها و معایب کسب‌وکار شخصی به شمار می‌رود؟',a:['آزادی عمل در تصمیم‌گیری','مالکیت کامل سود','مشکل تأمین مالی و مسئولیت نامحدود','سهولت تغییر شرایط بازار'],ok:2,why:'در کسب‌وکار شخصی، تأمین مالی دشوارتر است و مالک در برابر بدهی‌ها و دعاوی مسئولیت نامحدود دارد.'}
+  ]},
+  {name:'کسب‌وکار شراکتی',questions:[
+    {q:'گام اضافی در راه‌اندازی کسب‌وکار شراکتی کدام است؟',a:['اخذ پروانه‌ها و مجوزها','نگارش قرارداد شراکت بین افراد','ثبت اسم فعالیت','تعیین محل فروش'],ok:1,why:'تنظیم قرارداد شراکت، از گام‌های اضافی راه‌اندازی کسب‌وکار شراکتی است.'},
+    {q:'کدام گزینه از مزیت‌های کسب‌وکار شراکتی است؟',a:['مسئولیت محدود برای سهام‌داران','تقسیم بار مسئولیت و هم‌افزایی توانایی‌ها','نبود نیاز به توافق شرکا','نداشتن هیچ هزینه قراردادی'],ok:1,why:'تقسیم بار مسئولیت و هم‌افزایی توانایی‌ها از مزایای کسب‌وکار شراکتی است.'}
+  ]},
+  {name:'کسب‌وکار شرکتی',questions:[
+    {q:'در شرکت، دارایی به چه چیزی تقسیم می‌شود؟',a:['قرارداد','سهم','پروانه','حقوق'],ok:1,why:'دارایی شرکت به تعداد معینی سهم تقسیم می‌شود و هر سهام‌دار به اندازه سهم خود مالکیت نسبی دارد.'},
+    {q:'کدام مورد از محدودیت‌ها و معایب ایجاد شرکت است؟',a:['مسئولیت محدود سهام‌داران','امکان رقابت بالاتر','تأخیر در تصمیم‌گیری و قوانین پیچیده‌تر','تخصص‌گرایی بیشتر'],ok:2,why:'تأخیر در تصمیم‌گیری، قوانین پیچیده‌تر و گزارش‌دهی بیشتر از محدودیت‌های کسب‌وکار شرکتی هستند.'}
+  ]},
+  {name:'کسب‌وکار تعاونی',questions:[
+    {q:'تعاونی با چه هدفی تشکیل می‌شود؟',a:['تأمین نیازمندی‌های اعضا','تقسیم سود فقط میان سهام‌داران بزرگ','فعالیت انفرادی یک مالک','افزایش مالکیت یک فرد'],ok:0,why:'تعاونی با هدف تأمین نیازمندی‌های اعضا و کمک به بهبود وضعیت اقتصادی آنان تشکیل می‌شود.'},
+    {q:'نحوه رأی‌گیری در کسب‌وکار تعاونی بر چه اساسی است؟',a:['هر سهم یک رأی','هر نفر یک رأی','رأی بر اساس میزان سرمایه','فقط مدیر رأی می‌دهد'],ok:1,why:'در تعاونی اصل برابری اعضا در رأی‌گیری با قاعده «هر نفر یک رأی» است.'}
+  ]},
+  {name:'مؤسسه غیرانتفاعی',questions:[
+    {q:'مهم‌ترین تفاوت مؤسسه غیرانتفاعی با کسب‌وکارهای شرکتی، تعاونی و شخصی چیست؟',a:['نوع تصمیم‌گیری','میزان مالکیت و سهام','شکل‌گیری با هدفی غیرتجاری','تعداد کارکنان'],ok:2,why:'مؤسسه غیرانتفاعی با هدفی غیرتجاری شکل می‌گیرد.'},
+    {q:'کدام گزینه درباره مؤسسه غیرانتفاعی درست‌تر است؟',a:['هدف اصلی آن تقسیم سود بین سهام‌داران است','برای تحقق هدفی غیرتجاری تشکیل می‌شود','سرمایه آن حتماً به سهام تقسیم می‌شود','اداره آن بر اساس هر سهم یک رأی است'],ok:1,why:'ویژگی متمایز مؤسسه غیرانتفاعی، تشکیل آن برای هدفی غیرتجاری است.'}
+  ]}
+];
+
+// تبدیل مختصات 2D قبلی به واحد سه‌بعدی
+const SCALE = 0.032;
+const gates = qs.map((q,i)=>(430+i*680)*SCALE);
+const coinXs = Array.from({length:23},(_,i)=>(190+i*145)*SCALE);
+const got = new Set();
+
+let playerX = 2.0, playerY = 0, vy = 0, onGround = true;
+let score = 0, coins = 0, stage = 0, questionIndex = 0, paused = true, remaining = 300, clock = null, answered = false, correct = 0;
+let studentName = '', teacherSoroushId = '', answerLog = [];
+let stageHadWrong = false;
+let gender = 'boy'; // 'boy' | 'girl'
+let mood = 'normal'; // 'normal' | 'happy' | 'cry'
+let moodTimer = 0;
+let walkPhase = 0;
+let blinkTimer = 0;
+let keys = {left:false, right:false};
+
+function hud(){
+  $('score').textContent = fa(score);
+  $('stage').textContent = fa(Math.min(stage+1,5)) + '/۵';
+  $('time').textContent = '۰' + Math.floor(remaining/60) + ':' + String(remaining%60).padStart(2,'0').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  $('hudMission').textContent = 'مأموریت: ' + (qs[Math.min(stage,4)]?.name || 'پایان');
+}
+
+function clearFrames(){
+  $('scene-wrap').classList.remove('frame-wrong','frame-correct');
+  $('quiz').classList.remove('frame-wrong','frame-correct');
+}
+
+// ==========================================
+// راه‌اندازی صحنه سه‌بعدی Three.js
+// ==========================================
+const wrap = $('scene-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070b);
+scene.fog = new THREE.Fog(0x05070b, 42, 135);
+
+const camera = new THREE.PerspectiveCamera(48, wrap.clientWidth/wrap.clientHeight, 0.1, 200);
+camera.position.set(playerX + 1.5, 4.2, 11.2);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+wrap.appendChild(renderer.domElement);
+
+// نورپردازی
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x6ea65e, 0.9);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight(0xfff5dc, 1.15);
+sunLight.position.set(22, 34, 24);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.left = -40;
+sunLight.shadow.camera.right = 40;
+sunLight.shadow.camera.top = 30;
+sunLight.shadow.camera.bottom = -20;
+sunLight.shadow.camera.near = 5;
+sunLight.shadow.camera.far = 120;
+scene.add(sunLight);
+
+// زمین و جاده
+const ground = new THREE.Mesh(
+  new THREE.BoxGeometry(220, 1, 46),
+  new THREE.MeshStandardMaterial({color:0x6eb05d, roughness:0.9})
+);
+ground.position.set(60, -0.5, -4);
+ground.receiveShadow = true;
+scene.add(ground);
+
+const road = new THREE.Mesh(
+  new THREE.BoxGeometry(220, 0.14, 4.8),
+  new THREE.MeshStandardMaterial({color:0xd8c9a5, roughness:0.95})
+);
+road.position.set(60, 0.05, 0.3);
+road.receiveShadow = true;
+scene.add(road);
+
+for(let rx=-2; rx<150; rx+=4.5){
+  const dash = new THREE.Mesh(
+    new THREE.BoxGeometry(1.8, 0.05, 0.22),
+    new THREE.MeshStandardMaterial({color:0xffffff})
+  );
+  dash.position.set(rx, 0.13, 0.3);
+  scene.add(dash);
+}
+
+// ابرها
+const clouds = [];
+const cloudMat = new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.85});
+for(let i=0;i<14;i++){
+  const cg = new THREE.Group();
+  for(let b=0;b<3;b++){
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.9+(b===1?0.35:0),12,12), cloudMat);
+    s.position.set((b-1)*1.05, b===1?0.25:0, (Math.random()-0.5)*0.4);
+    cg.add(s);
+  }
+  cg.position.set(i*10 - 6, 9 + (i%3)*1.8, -14 - (i%2)*6);
+  scene.add(cg);
+  clouds.push(cg);
+}
+
+// تابع ساخت تابلو با متن فارسی
+function makeSignTexture(text, bg='#fff8e8', border='#5c927a', color='#183047'){
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 128;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,512,128);
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 10;
+  ctx.strokeRect(5,5,502,118);
+  ctx.fillStyle = color;
+  ctx.font = 'bold 54px Tahoma, Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 256, 66);
+  const tex = new THREE.CanvasTexture(cv);
+  return tex;
+}
+
+// ساختمان‌های سه‌بعدی شهر اقتصاد
+const bColors = [0xe9b875, 0x91bca6, 0xdf9690, 0xafa0d2, 0x83b9ce];
+const bDark = ['#bd8650', '#5c927a', '#b96f6b', '#8171a8', '#5c93a9'];
+const bLabels = ['فروشگاه','شرکت','بازار سهام','تعاونی','خیریه'];
+
+for(let i=0;i<7;i++){
+  const type = i % 5;
+  const bg = new THREE.Group();
+  const bw = 6.2 + (i%2)*0.8;
+  const bh = 4.6 + (i%3)*0.9;
+  const bd = 4.2;
+
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(bw, bh, bd),
+    new THREE.MeshStandardMaterial({color:bColors[type], roughness:0.75})
+  );
+  body.position.y = bh/2;
+  body.castShadow = true;
+  body.receiveShadow = true;
+  bg.add(body);
+
+  const roof = new THREE.Mesh(
+    new THREE.BoxGeometry(bw+0.45, 0.45, bd+0.45),
+    new THREE.MeshStandardMaterial({color:bDark[type], roughness:0.7})
+  );
+  roof.position.y = bh + 0.22;
+  roof.castShadow = true;
+  bg.add(roof);
+
+  // پنجره‌ها
+  const winMat = new THREE.MeshStandardMaterial({color:0xbcecff, emissive:0x2b6cb0, emissiveIntensity:0.18, roughness:0.25});
+  for(let r=0;r<2;r++){
+    for(let col=-1;col<=1;col++){
+      const w = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.12), winMat);
+      w.position.set(col*1.65, 2.0 + r*1.45, bd/2 + 0.03);
+      bg.add(w);
+    }
+  }
+
+  // در ورودی
+  const door = new THREE.Mesh(
+    new THREE.BoxGeometry(1.25, 1.8, 0.14),
+    new THREE.MeshStandardMaterial({color:0x684c43})
+  );
+  door.position.set(0, 0.9, bd/2 + 0.04);
+  bg.add(door);
+
+  // تابلو
+  const signTex = makeSignTexture(bLabels[type], '#fff8e8', bDark[type]);
+  const sign = new THREE.Mesh(
+    new THREE.BoxGeometry(3.8, 0.95, 0.15),
+    new THREE.MeshStandardMaterial({map:signTex})
+  );
+  sign.position.set(0, bh + 0.95, bd/2 - 0.1);
+  bg.add(sign);
+
+  // گلدان‌های کنار در
+  for(let p of [-1, 1]){
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.24,0.45,10), new THREE.MeshStandardMaterial({color:0xb86f4b}));
+    pot.position.set(p*(bw/2 - 0.6), 0.22, bd/2 + 0.55);
+    bg.add(pot);
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.45,10,10), new THREE.MeshStandardMaterial({color:0x3d9865}));
+    bush.position.set(p*(bw/2 - 0.6), 0.72, bd/2 + 0.55);
+    bush.castShadow = true;
+    bg.add(bush);
+  }
+
+  bg.position.set(i*15 + 5.5, 0, -5.8);
+  scene.add(bg);
+}
+
+// دروازه‌های مراحل (ایستگاه‌ها)
+const gateMeshes = [];
+gates.forEach((gx, i)=>{
+  const gGroup = new THREE.Group();
+  const postMat = new THREE.MeshStandardMaterial({color:0xe76f51, roughness:0.5});
+  const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,2.8,12), postMat);
+  postL.position.set(0, 1.4, -1.6);
+  const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,2.8,12), postMat);
+  postR.position.set(0, 1.4, 2.0);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.28,0.45,4.0), postMat);
+  bar.position.set(0, 2.85, 0.2);
+
+  const labelTex = makeSignTexture('؟ ' + qs[i].name, '#fff3eb', '#e76f51', '#7c2d12');
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), new THREE.MeshBasicMaterial({map:labelTex, side:THREE.DoubleSide}));
+  board.position.set(0, 3.65, 0.2);
+
+  gGroup.add(postL, postR, bar, board);
+  gGroup.position.set(gx, 0, 0);
+  scene.add(gGroup);
+  gateMeshes.push({group:gGroup, mat:postMat});
+});
+
+// سکه‌های سه‌بعدی
+const coinMeshes = [];
+const coinGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.1, 20);
+const coinMat = new THREE.MeshStandardMaterial({color:0xffd166, metalness:0.75, roughness:0.25, emissive:0xaa6c00, emissiveIntensity:0.2});
+coinXs.forEach((cx,i)=>{
+  const cm = new THREE.Mesh(coinGeo, coinMat);
+  cm.rotation.z = Math.PI/2;
+  cm.position.set(cx, 1.1 + (i%2)*0.75, 0.3);
+  cm.castShadow = true;
+  scene.add(cm);
+  coinMeshes.push(cm);
+});
+
+// ==========================================
+// تعقیب سگ برای امتیاز کمتر از ۱۵۰ و تشویق مردم برای امتیاز بالاتر
+// ==========================================
+const dogGroup = new THREE.Group();
+const dogBrown = new THREE.MeshStandardMaterial({color:0x9a5b32, roughness:0.85});
+const dogDark = new THREE.MeshStandardMaterial({color:0x38251c, roughness:0.9});
+const dogCream = new THREE.MeshStandardMaterial({color:0xe8c99b, roughness:0.9});
+function dogPart(geo, mat, x, y, z){ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; dogGroup.add(m); return m; }
+dogPart(new THREE.SphereGeometry(0.48,16,12),dogBrown,0,0.72,0);
+dogPart(new THREE.SphereGeometry(0.32,16,12),dogBrown,0.42,1.02,0);
+dogPart(new THREE.SphereGeometry(0.13,12,8),dogDark,0.63,0.91,0.03);
+dogPart(new THREE.SphereGeometry(0.09,12,8),dogDark,0.69,1.02,0.23);
+dogPart(new THREE.ConeGeometry(0.12,0.32,10),dogBrown,0.28,1.34,-0.13).rotation.z=-0.25;
+dogPart(new THREE.ConeGeometry(0.12,0.32,10),dogBrown,0.53,1.32,0.12).rotation.z=0.25;
+dogPart(new THREE.CylinderGeometry(0.07,0.09,0.42,8),dogDark,-0.22,0.34,0);
+dogPart(new THREE.CylinderGeometry(0.07,0.09,0.42,8),dogDark,0.25,0.34,0);
+dogPart(new THREE.CylinderGeometry(0.07,0.09,0.42,8),dogDark,-0.22,0.34,0.22);
+dogPart(new THREE.CylinderGeometry(0.07,0.09,0.42,8),dogDark,0.25,0.34,0.22);
+const dogTail=dogPart(new THREE.CylinderGeometry(0.055,0.09,0.48,8),dogBrown,-0.48,0.93,0); dogTail.rotation.z=-1.0;
+scene.add(dogGroup);
+// گله‌ای از سگ‌ها برای صحنه پایانی امتیاز پایین
+const dogPack=[dogGroup];
+for(let i=1;i<5;i++){
+  const extraDog=dogGroup.clone(true);
+  scene.add(extraDog);
+  dogPack.push(extraDog);
+}
+let dogX=playerX-3.2, dogRunPhase=0;
+let endingMode=null, endingTime=0, endingShown=false;
+
+const crowdGroups=[];
+const crowdSkin=new THREE.MeshStandardMaterial({color:0xf1c6a5});
+const crowdShirts=[0x38bdf8,0xf472b6,0xfacc15,0x4ade80,0xa78bfa,0xfb923c].map(c=>new THREE.MeshStandardMaterial({color:c}));
+for(let i=0;i<6;i++){
+  const person=new THREE.Group();
+  const shirt=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.22,0.68,10),crowdShirts[i]); shirt.position.y=0.95; person.add(shirt);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.19,12,10),crowdSkin); head.position.y=1.42; person.add(head);
+  const armL=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.065,0.55,8),crowdSkin); armL.position.set(-0.25,1.23,0); person.add(armL);
+  const armR=armL.clone(); armR.position.x=0.25; person.add(armR);
+  person.userData={armL,armR,phase:i*0.8};
+  scene.add(person); crowdGroups.push(person);
+}
+
+// ==========================================
+// ساخت آدمک سه‌بعدی با قابلیت تغییر جنسیت و حالت چهره
+// ==========================================
+const charGroup = new THREE.Group();
+charGroup.position.set(playerX, 0, 0.3);
+scene.add(charGroup);
+
+let charParts = {};
+
+function buildCharacter(type){
+  while(charGroup.children.length) charGroup.remove(charGroup.children[0]);
+
+  const skinMat = new THREE.MeshStandardMaterial({color:0xf6c192, roughness:0.65});
+  const isGirl = (type === 'girl');
+  const shirtColor = isGirl ? 0xec4899 : 0xe76f51;
+  const pantsColor = isGirl ? 0x7c3aed : 0x29465b;
+  const hairColor  = isGirl ? 0x5b321d : 0x3b2820;
+
+  const shirtMat = new THREE.MeshStandardMaterial({color:shirtColor, roughness:0.6});
+  const pantsMat = new THREE.MeshStandardMaterial({color:pantsColor, roughness:0.7});
+  const hairMat  = new THREE.MeshStandardMaterial({color:hairColor, roughness:0.8});
+  const shoeMat  = new THREE.MeshStandardMaterial({color:0xf5f0df, roughness:0.5});
+
+  // پاها
+  const legL = new THREE.Group();
+  legL.position.set(-0.2, 0.72, 0);
+  const legLMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.1,0.62,10), isGirl ? skinMat : pantsMat);
+  legLMesh.position.y = -0.31;
+  legLMesh.castShadow = true;
+  const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.14,0.34), shoeMat);
+  shoeL.position.set(0,-0.62,0.05);
+  legL.add(legLMesh, shoeL);
+
+  const legR = new THREE.Group();
+  legR.position.set(0.2, 0.72, 0);
+  const legRMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.1,0.62,10), isGirl ? skinMat : pantsMat);
+  legRMesh.position.y = -0.31;
+  legRMesh.castShadow = true;
+  const shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.14,0.34), shoeMat);
+  shoeR.position.set(0,-0.62,0.05);
+  legR.add(legRMesh, shoeR);
+
+  // تنه
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.76, 0.38), shirtMat);
+  torso.position.y = 1.1;
+  torso.castShadow = true;
+
+  // دامن برای دختر / کراوات برای پسر
+  if(isGirl){
+    const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.45, 16), pantsMat);
+    skirt.position.y = 0.72;
+    skirt.castShadow = true;
+    charGroup.add(skirt);
+  } else {
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 0.05), new THREE.MeshStandardMaterial({color:0xffd166}));
+    tie.position.set(0, 1.12, 0.21);
+    charGroup.add(tie);
+  }
+
+  // دست‌ها
+  const armL = new THREE.Group();
+  armL.position.set(-0.46, 1.38, 0);
+  const armLMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.08,0.58,10), skinMat);
+  armLMesh.position.y = -0.26;
+  armLMesh.castShadow = true;
+  armL.add(armLMesh);
+
+  const armR = new THREE.Group();
+  armR.position.set(0.46, 1.38, 0);
+  const armRMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.08,0.58,10), skinMat);
+  armRMesh.position.y = -0.26;
+  armRMesh.castShadow = true;
+  armR.add(armRMesh);
+
+  // سر
+  const head = new THREE.Group();
+  head.position.set(0, 1.88, 0);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 20), skinMat);
+  skull.castShadow = true;
+  head.add(skull);
+
+  // موها
+  const hairCap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.405, 18, 16, 0, Math.PI*2, 0, Math.PI*0.43),
+    hairMat
+  );
+  hairCap.position.y = 0.105;
+  hairCap.scale.y = 0.88;
+  head.add(hairCap);
+
+  if(isGirl){
+    const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.56, 0.24), hairMat);
+    backHair.position.set(0, -0.1, -0.28);
+    head.add(backHair);
+    const bow = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.12), new THREE.MeshStandardMaterial({color:0xfacc15}));
+    bow.position.set(0.24, 0.36, 0.1);
+    bow.rotation.z = -0.25;
+    head.add(bow);
+  }
+
+  // چشم‌ها
+  const eyeMat = new THREE.MeshBasicMaterial({color:0x1e293b});
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.055,10,10), eyeMat);
+  eyeL.position.set(-0.14, 0.04, 0.36);
+  const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.055,10,10), eyeMat);
+  eyeR.position.set(0.14, 0.04, 0.36);
+  head.add(eyeL, eyeR);
+
+  // دهان (لبخند / گریه)
+  const mouthHappy = new THREE.Mesh(
+    new THREE.TorusGeometry(0.11, 0.025, 8, 16, Math.PI),
+    new THREE.MeshBasicMaterial({color:0x9f1239})
+  );
+  mouthHappy.position.set(0, -0.12, 0.37);
+  mouthHappy.rotation.z = Math.PI;
+  head.add(mouthHappy);
+
+  const mouthSad = new THREE.Mesh(
+    new THREE.TorusGeometry(0.11, 0.025, 8, 16, Math.PI),
+    new THREE.MeshBasicMaterial({color:0x7f1d1d})
+  );
+  mouthSad.position.set(0, -0.22, 0.37);
+  mouthSad.visible = false;
+  head.add(mouthSad);
+
+  charGroup.add(legL, legR, torso, armL, armR, head);
+  charParts = {legL, legR, armL, armR, head, eyeL, eyeR, mouthHappy, mouthSad};
+}
+
+buildCharacter(gender);
+
+// اشک‌های سه‌بعدی (وقتی اشتباه جواب میده)
+const tears = [];
+const tearMat = new THREE.MeshStandardMaterial({color:0x38bdf8, emissive:0x0284c7, emissiveIntensity:0.35, transparent:true, opacity:0.9});
+for(let i=0;i<14;i++){
+  const t = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), tearMat);
+  t.visible = false;
+  scene.add(t);
+  tears.push({mesh:t, side: i%2===0 ? -1 : 1, speed: 0.03 + Math.random()*0.035, phase: Math.random()});
+}
+
+// کاغذرنگی شادی (وقتی درست جواب میده)
+const confetti = [];
+const confColors = [0xef4444, 0xf59e0b, 0x10b981, 0x3b82f6, 0xec4899, 0x8b5cf6];
+for(let i=0;i<36;i++){
+  const cf = new THREE.Mesh(
+    new THREE.BoxGeometry(0.14, 0.14, 0.04),
+    new THREE.MeshBasicMaterial({color:confColors[i%confColors.length]})
+  );
+  cf.visible = false;
+  scene.add(cf);
+  confetti.push({mesh:cf, vx:(Math.random()-0.5)*0.12, vy:0.08+Math.random()*0.1, vz:(Math.random()-0.5)*0.08, life:0});
+}
+
+function triggerMood(newMood){
+  mood = newMood;
+  moodTimer = 2.6;
+  const badge = $('moodBadge');
+  badge.classList.remove('hidden');
+  if(newMood === 'happy'){
+    badge.textContent = '😄 آفرین! خوشحالم!';
+    badge.style.color = '#15803d';
+    confetti.forEach(c=>{
+      c.mesh.visible = true;
+      c.mesh.position.set(charGroup.position.x, charGroup.position.y + 2.3, charGroup.position.z);
+      c.vx = (Math.random()-0.5)*0.14;
+      c.vy = 0.08 + Math.random()*0.11;
+      c.vz = (Math.random()-0.5)*0.1;
+      c.life = 1.0;
+    });
+    tears.forEach(t=>t.mesh.visible = false);
+  } else if(newMood === 'cry'){
+    badge.textContent = '😢 آخ... اشتباه شد!';
+    badge.style.color = '#b91c1c';
+    tears.forEach(t=>{
+      t.mesh.visible = true;
+      t.phase = Math.random();
+    });
+    confetti.forEach(c=>c.mesh.visible = false);
+  }
+}
+
+function setGender(newGender){
+  gender = newGender;
+  buildCharacter(gender);
+  $('pickBoy').classList.toggle('active', gender === 'boy');
+  $('pickGirl').classList.toggle('active', gender === 'girl');
+}
+$('pickBoy').onclick = ()=>setGender('boy');
+$('pickGirl').onclick = ()=>setGender('girl');
+$('toggleGender').onclick = ()=>setGender(gender === 'boy' ? 'girl' : 'boy');
+
+// ==========================================
+// حلقه اصلی انیمیشن
+// ==========================================
+const clockObj = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clockObj.getDelta(), 0.05);
+
+  // حرکت ابرها
+  clouds.forEach(c=>{ c.position.x -= dt * 0.35; if(c.position.x < -14) c.position.x = 120; });
+
+  // چرخش سکه‌ها
+  coinMeshes.forEach((cm,i)=>{ if(!got.has(i)) cm.rotation.y += dt * 3.0; });
+
+  // سگ‌ها و مردم فقط در صحنه پایانی ظاهر می‌شوند، نه وسط بازی
+  dogPack.forEach(d=>d.visible=false);
+  crowdGroups.forEach(person=>person.visible=false);
+  if(endingMode){
+    endingTime += dt;
+    if(endingMode==='dogs'){
+      // بازیکن با وحشت فرار می‌کند و پنج سگ از پشت دنبالش می‌کنند
+      playerX += dt*3.6;
+      charGroup.rotation.y = Math.PI*0.45;
+      dogRunPhase += dt*15;
+      dogPack.forEach((d,i)=>{
+        d.visible=true;
+        const targetX=playerX-1.25-i*0.82;
+        const currentX=d.position.x || (playerX-5-i);
+        const nextX=currentX+(targetX-currentX)*Math.min(1,dt*5.5);
+        d.position.set(nextX,0,0.65+(i%2)*0.72);
+        d.rotation.z=Math.sin(dogRunPhase+i)*0.06;
+        d.scale.setScalar(i===0?1:0.82);
+      });
+      walkPhase += dt*17;
+      charParts.legL.rotation.x=Math.sin(walkPhase)*0.9;
+      charParts.legR.rotation.x=-Math.sin(walkPhase)*0.9;
+      charParts.armL.rotation.x=-Math.sin(walkPhase)*0.8;
+      charParts.armR.rotation.x=Math.sin(walkPhase)*0.8;
+    }else if(endingMode==='cheer'){
+      // مردم دور بازیکن حلقه می‌زنند و دست می‌زنند
+      crowdGroups.forEach((person,i)=>{
+        person.visible=true;
+        const angle=(i/6)*Math.PI*2;
+        const radius=2.15;
+        person.position.set(playerX+Math.cos(angle)*radius,Math.abs(Math.sin(performance.now()*0.009+i))*0.12,Math.sin(angle)*radius*0.72);
+        person.rotation.y=Math.atan2(playerX-person.position.x, 0.2-person.position.z);
+        const wave=Math.sin(performance.now()*0.018+person.userData.phase)*0.9;
+        person.userData.armL.rotation.z=-1.65-wave*0.55;
+        person.userData.armR.rotation.z=1.65+wave*0.55;
+      });
+      charGroup.rotation.y=0;
+      charParts.armL.rotation.z=-2.35;
+      charParts.armR.rotation.z=2.35;
+      charParts.mouthHappy.visible=true;
+      charParts.mouthSad.visible=false;
+    }
+    if(endingTime>6.5 && !endingShown){
+      endingShown=true;
+      $('finish').classList.remove('hidden');
+    }
+  }
+
+  // حرکت بازیکن
+  const moving = !paused && (keys.left || keys.right);
+  if(!paused){
+    if(keys.left) playerX = Math.max(0.5, playerX - dt * 5.2);
+    if(keys.right) playerX += dt * 5.2;
+    if(keys.left) charGroup.rotation.y = -Math.PI * 0.45;
+    else if(keys.right) charGroup.rotation.y = Math.PI * 0.45;
+    else charGroup.rotation.y = 0;
+
+    vy -= 18 * dt;
+    playerY += vy * dt;
+    if(playerY <= 0){ playerY = 0; vy = 0; onGround = true; }
+
+    // جمع‌کردن سکه
+    coinXs.forEach((cx,i)=>{
+      if(!got.has(i) && Math.abs(playerX - cx) < 0.72 && playerY < 1.8){
+        got.add(i);
+        coinMeshes[i].visible = false;
+        coins++;
+        score += 5;
+        hud();
+      }
+    });
+
+    // برخورد با ایستگاه پرسش
+    if(stage < 5 && playerX >= gates[stage]){
+      openQuiz();
+    }
+  } else if(!endingMode) {
+    charGroup.rotation.y = 0;
+  }
+
+  // انیمیشن راه رفتن
+  if(moving && onGround){
+    walkPhase += dt * 11;
+    charParts.legL.rotation.x = Math.sin(walkPhase) * 0.55;
+    charParts.legR.rotation.x = -Math.sin(walkPhase) * 0.55;
+    charParts.armL.rotation.x = -Math.sin(walkPhase) * 0.55;
+    charParts.armR.rotation.x = Math.sin(walkPhase) * 0.55;
+  } else if(mood === 'normal'){
+    charParts.legL.rotation.x *= 0.85;
+    charParts.legR.rotation.x *= 0.85;
+    charParts.armL.rotation.x *= 0.85;
+    charParts.armR.rotation.x *= 0.85;
+  }
+
+  // انیمیشن پلک زدن
+  blinkTimer += dt;
+  const blinking = (blinkTimer % 3.5) > 3.38;
+  charParts.eyeL.scale.y = blinking ? 0.15 : 1;
+  charParts.eyeR.scale.y = blinking ? 0.15 : 1;
+
+  // واکنش‌های خوشحالی / گریه
+  let extraY = 0;
+  if(mood === 'happy'){
+    charParts.mouthHappy.visible = true;
+    charParts.mouthSad.visible = false;
+    extraY = Math.abs(Math.sin(performance.now() * 0.012)) * 0.45;
+    charParts.armL.rotation.z = -2.4;
+    charParts.armR.rotation.z = 2.4;
+    charParts.head.rotation.x = 0;
+    confetti.forEach(c=>{
+      if(!c.mesh.visible) return;
+      c.mesh.position.x += c.vx;
+      c.mesh.position.y += c.vy;
+      c.mesh.position.z += c.vz;
+      c.vy -= 0.004;
+      c.mesh.rotation.x += 0.12;
+      c.mesh.rotation.y += 0.1;
+      c.life -= dt * 0.45;
+      if(c.life <= 0) c.mesh.visible = false;
+    });
+  } else if(mood === 'cry'){
+    charParts.mouthHappy.visible = false;
+    charParts.mouthSad.visible = true;
+    charParts.head.rotation.x = 0.25;
+    charParts.head.rotation.z = Math.sin(performance.now() * 0.025) * 0.08;
+    charParts.armL.rotation.z = -0.2;
+    charParts.armR.rotation.z = 0.2;
+    charParts.armL.rotation.x = -1.2;
+    charParts.armR.rotation.x = -1.2;
+    tears.forEach(t=>{
+      t.phase = (t.phase + t.speed) % 1;
+      t.mesh.position.set(
+        charGroup.position.x + t.side * (0.14 + t.phase*0.18),
+        charGroup.position.y + 1.9 - t.phase * 1.15,
+        charGroup.position.z + 0.4
+      );
+      t.mesh.visible = true;
+    });
+  } else {
+    charParts.mouthHappy.visible = true;
+    charParts.mouthSad.visible = false;
+    charParts.head.rotation.x *= 0.85;
+    charParts.head.rotation.z *= 0.85;
+    charParts.armL.rotation.z *= 0.85;
+    charParts.armR.rotation.z *= 0.85;
+  }
+
+  charGroup.position.set(playerX, playerY + extraY, 0.3);
+
+  // دوربین نرم دنبال‌کننده
+  const targetCamX = (paused && !endingMode) ? playerX : playerX + 1.4;
+  camera.position.x += (targetCamX - camera.position.x) * 0.08;
+  camera.position.y = (paused && !endingMode) ? 3.1 : 3.9;
+  camera.position.z = (paused && !endingMode) ? 6.8 : 10.6;
+  camera.lookAt(charGroup.position.x, charGroup.position.y + 1.35, 0.2);
+
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', ()=>{
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+});
+
+// ==========================================
+// منطق پرسش‌ها، امتیاز و گزارش معلم
+// ==========================================
+function openQuiz(){
+  paused = true;
+  answered = false;
+  mood = 'normal';
+  clearFrames();
+  $('moodBadge').classList.add('hidden');
+  tears.forEach(t=>t.mesh.visible = false);
+  confetti.forEach(c=>c.mesh.visible = false);
+
+  const q = qs[stage].questions[questionIndex];
+  $('quiz').classList.remove('hidden');
+  $('intro').classList.add('hidden');
+  $('qhead').textContent = 'ایستگاه ' + fa(stage+1) + ' از ۵ · ' + qs[stage].name + ' · پرسش ' + fa(questionIndex+1) + ' از ۲';
+  $('qtext').textContent = q.q;
+  $('feedback').textContent = '';
+  $('next').classList.add('hidden');
+  $('answers').innerHTML = '';
+
+  q.a.forEach((a,i)=>{
+    const b = document.createElement('button');
+    b.textContent = ['الف','ب','ج','د'][i] + ' ـ ' + a;
+    b.onclick = ()=>answer(i, b);
+    $('answers').appendChild(b);
+  });
+}
+
+function answer(i, clickedBtn){
+  if(answered) return;
+  answered = true;
+  const q = qs[stage].questions[questionIndex];
+  const ok = (i === q.ok);
+  if(!ok) stageHadWrong = true;
+  const allBtns = $('answers').querySelectorAll('button');
+
+  answerLog.push({topic:qs[stage].name, question:q.q, selected:q.a[i], correctAnswer:q.a[q.ok], isCorrect:ok});
+
+  clearFrames();
+  if(ok){
+    score += 10;
+    correct++;
+    $('feedback').style.color = '#15803d';
+    $('feedback').textContent = 'آفرین! پاسخ درست بود. ۱۰ امتیاز گرفتی.';
+    $('scene-wrap').classList.add('frame-correct');
+    $('quiz').classList.add('frame-correct');
+    clickedBtn.classList.add('ans-correct');
+    triggerMood('happy');
+  } else {
+    $('feedback').style.color = '#b91c1c';
+    $('feedback').textContent = 'پاسخ درست: ' + q.a[q.ok];
+    $('scene-wrap').classList.add('frame-wrong');
+    $('quiz').classList.add('frame-wrong');
+    clickedBtn.classList.add('ans-wrong');
+    allBtns[q.ok].classList.add('ans-correct');
+    triggerMood('cry');
+  }
+  $('feedback').textContent += ' ' + q.why;
+  allBtns.forEach(b=>b.disabled = true);
+  $('next').classList.remove('hidden');
+  hud();
+}
+
+$('next').onclick = ()=>{
+  clearFrames();
+  if(questionIndex === 0){
+    questionIndex = 1;
+    openQuiz();
+    return;
+  }
+  if(gateMeshes[stage]) gateMeshes[stage].mat.color.setHex(stageHadWrong ? 0xdc2626 : 0x16a34a);
+  stageHadWrong = false;
+  questionIndex = 0;
+  stage++;
+  hud();
+  mood = 'normal';
+  $('moodBadge').classList.add('hidden');
+  tears.forEach(t=>t.mesh.visible = false);
+  confetti.forEach(c=>c.mesh.visible = false);
+  $('quiz').classList.add('hidden');
+  if(stage === 5){
+    endGame();
+  } else {
+    playerX = gates[stage-1] + 0.9;
+    paused = false;
+  }
+};
+
+function makeReport(){
+  const lines = [
+    'گزارش بازی «مأموریت: شهر اقتصاد» (سه‌بعدی)',
+    'اقتصاد پایه دهم درس دو · سازنده: خانم مظفری شیخی',
+    'نام دانش‌آموز: ' + studentName
+  ];
+  if(teacherSoroushId){
+    lines.push('شناسه سروش معلم: ' + teacherSoroushId);
+  }
+  lines.push(
+    'امتیاز نهایی: ' + score,
+    'پاسخ‌های درست: ' + correct + ' از ۱۰',
+    'سکه‌های جمع‌شده: ' + coins + ' از ۲۳',
+    'زمان بازی: ' + (300 - remaining) + ' ثانیه',
+    '',
+    'جزئیات ایستگاه‌ها:',
+    ...answerLog.map((a,i)=>(i+1)+'. '+a.topic+' | پاسخ دانش‌آموز: '+a.selected+' | پاسخ درست: '+a.correctAnswer+' | نتیجه: '+(a.isCorrect?'درست':'نادرست'))
+  );
+  return lines.join('\n');
+}
+
+function endGame(){
+  paused = true;
+  clearInterval(clock);
+  clearFrames();
+  endingTime=0;
+  endingShown=false;
+  endingMode=score<150?'dogs':(score>150?'cheer':'equal');
+  $('finish').classList.add('hidden');
+  if(endingMode==='equal'){
+    $('summary').textContent = studentName + ' عزیز، امتیاز: ' + fa(score) + ' · پاسخ درست: ' + fa(correct) + ' از ۱۰ · سکه‌های جمع‌شده: ' + fa(coins) + ' از ۲۳ · امتیازت دقیقاً ۱۵۰ شد.';
+    endingShown=true;
+    $('finish').classList.remove('hidden');
+  }else{
+    $('summary').textContent = studentName + ' عزیز، امتیاز: ' + fa(score) + ' · پاسخ درست: ' + fa(correct) + ' از ۱۰ · سکه‌های جمع‌شده: ' + fa(coins) + ' از ۲۳' + (endingMode==='dogs' ? ' · گله سگ‌ها دنبالت کردند و فرار کردی!' : ' · مردم دور تو جمع شدند و تشویقت کردند!');
+  }
+}
+
+async function sendResult(){
+  const report = makeReport();
+  const subject = 'نتیجه بازی شهر اقتصاد - ' + studentName;
+  const status = $('sendStatus');
+  const shareText = teacherSoroushId
+    ? report + '\n\nشناسه سروش معلم برای انتخاب گیرنده: ' + teacherSoroushId
+    : report;
+  if(navigator.share){
+    try{
+      await navigator.share({title:subject, text:shareText});
+      status.textContent = teacherSoroushId
+        ? 'گزارش در پنجره اشتراک‌گذاری باز شد. سروش را انتخاب کن، شناسه معلم را جست‌وجو کن و ارسال را تأیید کن.'
+        : 'گزارش در پنجره اشتراک‌گذاری باز شد. گیرنده را انتخاب کن و ارسال را تأیید کن.';
+      return;
+    }catch(e){
+      if(e.name === 'AbortError'){ status.textContent = 'اشتراک‌گذاری لغو شد.'; return; }
+    }
+  }
+  try{
+    await navigator.clipboard.writeText(shareText);
+    status.textContent = teacherSoroushId
+      ? 'گزارش کپی شد. سروش را باز کن، گفت‌وگوی معلم با شناسه واردشده را پیدا کن و گزارش را جای‌گذاری و ارسال کن.'
+      : 'گزارش کپی شد. اکنون می‌توانی آن را برای معلم جای‌گذاری و ارسال کنی.';
+  }catch(e){
+    window.prompt('گزارش را کپی کن و برای معلم بفرست:', shareText);
+  }
+}
+
+function timeout(){
+  remaining--;
+  hud();
+  if(remaining <= 0) endGame();
+}
+
+document.addEventListener('contextmenu', e=>{
+  if(e.target.closest('button') || e.target.closest('#scene-wrap')) e.preventDefault();
+});
+document.addEventListener('selectstart', e=>{
+  if(!e.target.closest('input,textarea')) e.preventDefault();
+});
+document.addEventListener('keydown', e=>{
+  if(['ArrowLeft','a','A'].includes(e.key)) keys.left = true;
+  if(['ArrowRight','d','D'].includes(e.key)) keys.right = true;
+  if([' ','ArrowUp','w','W'].includes(e.key) && onGround && !paused){ vy = 8.4; onGround = false; }
+  if(['ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+});
+document.addEventListener('keyup', e=>{
+  if(['ArrowLeft','a','A'].includes(e.key)) keys.left = false;
+  if(['ArrowRight','d','D'].includes(e.key)) keys.right = false;
+});
+
+function hold(id, dir){
+  const el = $(id);
+  el.addEventListener('pointerdown', e=>{ e.preventDefault(); keys[dir] = true; });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev, ()=>keys[dir]=false));
+}
+hold('left','left');
+hold('right','right');
+$('jump').addEventListener('pointerdown', ()=>{
+  if(onGround && !paused){ vy = 8.4; onGround = false; }
+});
+
+$('start').onclick = ()=>{
+  studentName = $('studentName').value.trim();
+  teacherSoroushId = $('teacherSoroushId').value.trim();
+  if(!studentName){ $('studentName').focus(); alert('لطفاً نام و نام خانوادگی‌ات را وارد کن.'); return; }
+  try{
+    if(!renderer || !renderer.domElement || !renderer.getContext()){
+      alert('مرورگر Acode نتوانست محیط سه‌بعدی را اجرا کند. فایل را با گزینه Open in Browser در Chrome باز کن.');
+      return;
+    }
+    const w = Math.max(1, wrap.clientWidth), h = Math.max(1, wrap.clientHeight);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+    renderer.render(scene, camera);
+    $('intro').classList.add('hidden');
+    paused = false;
+    if(clock) clearInterval(clock);
+    clock = setInterval(timeout, 1000);
+  }catch(err){
+    alert('اجرای محیط سه‌بعدی در Acode با خطا روبه‌رو شد. فایل را با Chrome باز کن.');
+  }
+};
+$('sendResult').onclick = sendResult;
+hud();
+</script>
+</body>
+</html>
